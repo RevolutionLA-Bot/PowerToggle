@@ -1,0 +1,35 @@
+# Build artifacts
+*.exe
+!release/PowerToggle.exe
+*.pdb
+*.dll.config
+
+# Test files
+*_test.*
+*Test*
+
+# IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln
+*.csproj
+*.csproj.user
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Installer output
+*.zip
+*.7z
+*.rar
+
+# Temporary
+tmp/
+temp/
+*.tmp
+*.bak
+*.log
