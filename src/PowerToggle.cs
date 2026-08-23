@@ -1,5 +1,5 @@
 // PowerToggle - 轻量级 Windows 电源模式托盘切换工具
-// https://github.com/nicekwell/PowerToggle
+// https://github.com/RevolutionLA
 // MIT License - Copyright (c) 2026
 //
 // 一键在「高性能」和「节能」模式之间切换的系统托盘工具。
@@ -794,7 +794,7 @@ namespace PowerToggle
                 (isLenovo ? "  - 联想 ITS 冲突防护\n" : "") +
                 "  - 系统唤醒后自动切回高性能\n" +
                 "  - 可自定义各模式亮度\n\n" +
-                "https://github.com/nicekwell/PowerToggle\n" +
+                "https://github.com/RevolutionLA\n" +
                 "MIT 开源许可证";
             MessageBox.Show(msg, "关于 PowerToggle", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
