@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    PowerToggle Installation Script
+    PowerToggle 安装脚本
 .DESCRIPTION
-    Installs PowerToggle to %LOCALAPPDATA%\PowerToggle, creates startup shortcut,
-    and launches the application. No administrator privileges required.
+    安装 PowerToggle 到 %LOCALAPPDATA%\PowerToggle，创建开机自启快捷方式，并启动程序。
+    无需管理员权限。
 .NOTES
-    Run:  Right-click -> Run with PowerShell
-    Or:   powershell -ExecutionPolicy Bypass -File install.ps1
+    运行方式: 右键 -> 使用 PowerShell 运行
+    或: powershell -ExecutionPolicy Bypass -File install.ps1
 #>
 
 $ErrorActionPreference = "Stop"
@@ -22,14 +22,14 @@ function Write-Err($msg)   { Write-Host "[-] $msg" -ForegroundColor Red }
 
 Write-Host ""
 Write-Host "  ================================" -ForegroundColor Magenta
-Write-Host "    PowerToggle Installer v1.0" -ForegroundColor Magenta
+Write-Host "     PowerToggle 安装程序 v1.0" -ForegroundColor Magenta
 Write-Host "  ================================" -ForegroundColor Magenta
 Write-Host ""
 
 # ============================================================
-# Step 1: Check .NET Framework 4.5+
+# 步骤 1: 检查 .NET Framework 4.5+
 # ============================================================
-Write-Step "Checking .NET Framework..."
+Write-Step "正在检查 .NET Framework..."
 
 $netKey = "HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
 $netRelease = (Get-ItemProperty $netKey -Name Release -ErrorAction SilentlyContinue).Release
@@ -44,137 +44,130 @@ if ($netRelease -ge 378389) {
         { $_ -ge 378389 } { "4.5"; break }
         default { "4.5+" }
     }
-    Write-Ok ".NET Framework $netVersion detected"
+    Write-Ok "检测到 .NET Framework $netVersion"
 } else {
-    Write-Err ".NET Framework 4.5+ is required but not found."
+    Write-Err "未找到 .NET Framework 4.5+，此程序需要该运行环境。"
     Write-Host ""
-    Write-Host "    Please download and install .NET Framework 4.8 from:" -ForegroundColor White
+    Write-Host "    请从以下地址下载并安装 .NET Framework 4.8:" -ForegroundColor White
     Write-Host "    https://dotnet.microsoft.com/download/dotnet-framework" -ForegroundColor White
     Write-Host ""
-    Read-Host "Press Enter to exit"
+    Read-Host "按回车键退出"
     exit 1
 }
 
 # ============================================================
-# Step 2: Check Windows version (Win10 1709+ for overlay API)
+# 步骤 2: 检查 Windows 版本
 # ============================================================
-Write-Step "Checking Windows version..."
+Write-Step "正在检查 Windows 版本..."
 
 $osInfo = Get-CimInstance Win32_OperatingSystem
 $buildNumber = [int]($osInfo.BuildNumber)
 
 if ($buildNumber -ge 16299) {
-    Write-Ok "Windows Build $buildNumber (overlay API supported)"
+    Write-Ok "Windows Build $buildNumber（支持电源模式滑条同步）"
 } elseif ($buildNumber -ge 10240) {
-    Write-Warn "Windows Build $buildNumber (overlay API not available, basic mode only)"
+    Write-Warn "Windows Build $buildNumber（不支持电源模式滑条，仅基本功能可用）"
 } else {
-    Write-Warn "Older Windows detected. PowerToggle may not work correctly."
+    Write-Warn "检测到较旧的 Windows 版本，可能无法正常工作。"
 }
 
 $manufacturer = (Get-CimInstance Win32_ComputerSystem).Manufacturer
 if ($manufacturer -match "LENOVO|Lenovo") {
-    Write-Ok "Lenovo detected - ITS guard will be enabled"
+    Write-Ok "检测到联想电脑 - 将启用 ITS 冲突防护"
 }
 
 # ============================================================
-# Step 3: Stop running instance
+# 步骤 3: 停止已运行的实例
 # ============================================================
-Write-Step "Stopping existing instance..."
+Write-Step "正在停止已运行的实例..."
 
 $existing = Get-Process PowerToggle -ErrorAction SilentlyContinue
 if ($existing) {
     $existing | Stop-Process -Force
     Start-Sleep -Milliseconds 500
-    Write-Ok "Stopped existing instance"
+    Write-Ok "已停止旧实例"
 } else {
-    Write-Ok "No existing instance running"
+    Write-Ok "无运行中的实例"
 }
 
 # ============================================================
-# Step 4: Install files
+# 步骤 4: 安装文件
 # ============================================================
-Write-Step "Installing to $InstallDir ..."
+Write-Step "正在安装到 $InstallDir ..."
 
 if (!(Test-Path $InstallDir)) {
     New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
 }
 
-# Copy executable
+# 复制程序
 $exeSrc = Join-Path $InstallerDir "PowerToggle.exe"
 if (Test-Path $exeSrc) {
     Copy-Item $exeSrc "$InstallDir\PowerToggle.exe" -Force
-    Write-Ok "Installed PowerToggle.exe"
+    Write-Ok "已安装 PowerToggle.exe"
 } else {
-    Write-Err "PowerToggle.exe not found in installer directory!"
-    Write-Host "    Expected: $exeSrc" -ForegroundColor White
-    Read-Host "Press Enter to exit"
+    Write-Err "安装目录中未找到 PowerToggle.exe！"
+    Write-Host "    预期路径: $exeSrc" -ForegroundColor White
+    Read-Host "按回车键退出"
     exit 1
 }
 
-# Copy icon files if present (optional - app generates icons from code)
-$iconSrc = Join-Path $InstallerDir "icons"
-if (Test-Path $iconSrc) {
-    Copy-Item "$iconSrc\*" $InstallDir -Force -ErrorAction SilentlyContinue
-    Write-Ok "Copied icon files"
-}
-
 # ============================================================
-# Step 5: Remove old config (fresh install gets fresh schemes)
+# 步骤 5: 配置文件检查
 # ============================================================
 $configFile = "$InstallDir\PowerToggle.ini"
 if (Test-Path $configFile) {
-    Write-Step "Found existing config - keeping current settings"
+    Write-Step "发现已有配置文件 - 保留当前设置"
 } else {
-    Write-Ok "First install - will auto-create power schemes on first run"
+    Write-Ok "首次安装 - 首次运行时将自动创建电源方案"
 }
 
 # ============================================================
-# Step 6: Create startup shortcut
+# 步骤 6: 创建开机自启快捷方式
 # ============================================================
-Write-Step "Creating startup shortcut..."
+Write-Step "正在创建开机自启快捷方式..."
 
 try {
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($ShortcutPath)
     $shortcut.TargetPath = "$InstallDir\PowerToggle.exe"
     $shortcut.WorkingDirectory = $InstallDir
-    $shortcut.Description = "PowerToggle - Power Mode Switcher"
+    $shortcut.Description = "PowerToggle - 电源模式切换工具"
     $shortcut.WindowStyle = 1
     $shortcut.Save()
-    Write-Ok "Startup shortcut created: $ShortcutPath"
+    Write-Ok "已创建开机自启快捷方式"
 } catch {
-    Write-Warn "Could not create startup shortcut: $_"
+    Write-Warn "无法创建快捷方式: $_"
 }
 
 # ============================================================
-# Step 7: Launch
+# 步骤 7: 启动程序
 # ============================================================
-Write-Step "Launching PowerToggle..."
+Write-Step "正在启动 PowerToggle..."
 
 Start-Process "$InstallDir\PowerToggle.exe"
 Start-Sleep -Seconds 2
 
 $running = Get-Process PowerToggle -ErrorAction SilentlyContinue
 if ($running) {
-    Write-Ok "PowerToggle is running (PID: $($running.Id))"
+    Write-Ok "PowerToggle 已启动 (PID: $($running.Id))"
 } else {
-    Write-Warn "PowerToggle may have failed to start."
-    Write-Host "    Try running manually: $InstallDir\PowerToggle.exe" -ForegroundColor White
+    Write-Warn "PowerToggle 可能启动失败。"
+    Write-Host "    请尝试手动运行: $InstallDir\PowerToggle.exe" -ForegroundColor White
 }
 
 # ============================================================
-# Done
+# 完成
 # ============================================================
 Write-Host ""
-Write-Ok "Installation complete!"
+Write-Ok "安装完成！"
 Write-Host ""
-Write-Host "  Usage:" -ForegroundColor White
-Write-Host "    Left-click tray icon  = Switch power mode" -ForegroundColor Gray
-Write-Host "    Right-click tray icon = Menu (settings, exit)" -ForegroundColor Gray
+Write-Host "  使用方法:" -ForegroundColor White
+Write-Host "    左键点击托盘图标 = 切换电源模式" -ForegroundColor Gray
+Write-Host "    右键点击托盘图标 = 打开菜单（设置、退出）" -ForegroundColor Gray
 Write-Host ""
-Write-Host "  Installed to: $InstallDir" -ForegroundColor Gray
-Write-Host "  Auto-start:   $ShortcutPath" -ForegroundColor Gray
+Write-Host "  安装位置: $InstallDir" -ForegroundColor Gray
+Write-Host "  开机自启: $ShortcutPath" -ForegroundColor Gray
 Write-Host ""
-Write-Host "  To uninstall: Run uninstall.ps1" -ForegroundColor Gray
+Write-Host "  卸载方法: 运行 uninstall.ps1" -ForegroundColor Gray
 Write-Host ""
-Read-Host "Press Enter to close"
+Read-Host "按回车键关闭"

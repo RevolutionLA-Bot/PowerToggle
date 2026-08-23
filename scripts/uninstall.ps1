@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    PowerToggle Uninstallation Script
+    PowerToggle 卸载脚本
 .DESCRIPTION
-    Stops PowerToggle, removes startup shortcut, deletes install directory,
-    and optionally removes the power schemes it created.
+    停止 PowerToggle，删除开机自启快捷方式，删除安装目录，
+    并可选择删除创建的电源方案。
 .NOTES
-    Run:  Right-click -> Run with PowerShell
-    Or:   powershell -ExecutionPolicy Bypass -File uninstall.ps1
+    运行方式: 右键 -> 使用 PowerShell 运行
+    或: powershell -ExecutionPolicy Bypass -File uninstall.ps1
 #>
 
 $ErrorActionPreference = "Stop"
@@ -21,26 +21,26 @@ function Write-Warn($msg)  { Write-Host "[!] $msg" -ForegroundColor Yellow }
 
 Write-Host ""
 Write-Host "  ================================" -ForegroundColor Magenta
-Write-Host "   PowerToggle Uninstaller v1.0" -ForegroundColor Magenta
+Write-Host "    PowerToggle 卸载程序 v1.0" -ForegroundColor Magenta
 Write-Host "  ================================" -ForegroundColor Magenta
 Write-Host ""
 
 # ============================================================
-# Step 1: Stop process
+# 步骤 1: 停止进程
 # ============================================================
-Write-Step "Stopping PowerToggle..."
+Write-Step "正在停止 PowerToggle..."
 
 $proc = Get-Process PowerToggle -ErrorAction SilentlyContinue
 if ($proc) {
     $proc | Stop-Process -Force
     Start-Sleep -Milliseconds 500
-    Write-Ok "PowerToggle stopped"
+    Write-Ok "PowerToggle 已停止"
 } else {
-    Write-Ok "PowerToggle not running"
+    Write-Ok "PowerToggle 未运行"
 }
 
 # ============================================================
-# Step 2: Read config to get scheme GUIDs (for optional cleanup)
+# 步骤 2: 读取配置文件中的方案 GUID（用于可选清理）
 # ============================================================
 $highGuid = $null
 $saverGuid = $null
@@ -53,62 +53,62 @@ if (Test-Path $ConfigFile) {
 }
 
 # ============================================================
-# Step 3: Remove startup shortcut
+# 步骤 3: 删除开机自启快捷方式
 # ============================================================
-Write-Step "Removing startup shortcut..."
+Write-Step "正在删除开机自启快捷方式..."
 
 if (Test-Path $ShortcutPath) {
     Remove-Item $ShortcutPath -Force
-    Write-Ok "Startup shortcut removed"
+    Write-Ok "已删除快捷方式"
 } else {
-    Write-Ok "No startup shortcut found"
+    Write-Ok "未找到快捷方式"
 }
 
 # ============================================================
-# Step 4: Delete install directory
+# 步骤 4: 删除安装目录
 # ============================================================
-Write-Step "Removing install directory..."
+Write-Step "正在删除安装目录..."
 
 if (Test-Path $InstallDir) {
     Remove-Item $InstallDir -Recurse -Force
-    Write-Ok "Install directory removed: $InstallDir"
+    Write-Ok "已删除安装目录: $InstallDir"
 } else {
-    Write-Ok "Install directory not found"
+    Write-Ok "未找到安装目录"
 }
 
 # ============================================================
-# Step 5: Optionally delete power schemes
+# 步骤 5: 可选删除电源方案
 # ============================================================
 if ($highGuid -or $saverGuid) {
     Write-Host ""
-    $choice = Read-Host "Delete the power schemes created by PowerToggle? (y/N)"
+    $choice = Read-Host "是否删除 PowerToggle 创建的电源方案？(y/N)"
 
     if ($choice -eq "y" -or $choice -eq "Y") {
-        # Switch to Balanced first (don't leave system without active scheme)
-        Write-Step "Switching to Balanced power scheme..."
+        # 先切换到平衡方案（避免系统没有活动方案）
+        Write-Step "正在切换到平衡电源方案..."
         powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e 2>$null
         Start-Sleep -Milliseconds 500
 
         if ($highGuid) {
-            Write-Step "Deleting High Performance scheme ($highGuid)..."
+            Write-Step "正在删除高性能方案 ($highGuid)..."
             powercfg /delete $highGuid 2>$null
-            Write-Ok "Deleted High Performance scheme"
+            Write-Ok "已删除高性能方案"
         }
 
         if ($saverGuid) {
-            Write-Step "Deleting Power Saver scheme ($saverGuid)..."
+            Write-Step "正在删除节能方案 ($saverGuid)..."
             powercfg /delete $saverGuid 2>$null
-            Write-Ok "Deleted Power Saver scheme"
+            Write-Ok "已删除节能方案"
         }
     } else {
-        Write-Ok "Power schemes retained (you can delete them later via powercfg /delete)"
+        Write-Ok "已保留电源方案（之后可通过 powercfg /delete 手动删除）"
     }
 }
 
 # ============================================================
-# Done
+# 完成
 # ============================================================
 Write-Host ""
-Write-Ok "Uninstallation complete!"
+Write-Ok "卸载完成！"
 Write-Host ""
-Read-Host "Press Enter to close"
+Read-Host "按回车键关闭"
