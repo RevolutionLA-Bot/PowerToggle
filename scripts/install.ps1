@@ -100,12 +100,19 @@ if (!(Test-Path $InstallDir)) {
 }
 
 # 复制程序
+# 两种运行形态都支持：
+#   1) 发行包：exe 与本脚本放在同一目录（用户下载解压后直接运行）
+#   2) 仓库内：exe 在 ../release/ 下（克隆仓库后直接跑脚本）
 $exeSrc = Join-Path $InstallerDir "PowerToggle.exe"
+if (-not (Test-Path $exeSrc)) {
+    $repoExe = Join-Path (Split-Path $InstallerDir -Parent) "release\PowerToggle.exe"
+    if (Test-Path $repoExe) { $exeSrc = $repoExe }
+}
 if (Test-Path $exeSrc) {
     Copy-Item $exeSrc "$InstallDir\PowerToggle.exe" -Force
     Write-Ok "已安装 PowerToggle.exe"
 } else {
-    Write-Err "安装目录中未找到 PowerToggle.exe！"
+    Write-Err "未找到 PowerToggle.exe！"
     Write-Host "    预期路径: $exeSrc" -ForegroundColor White
     Read-Host "按回车键退出"
     exit 1

@@ -79,15 +79,17 @@
 
 ### 方式一：一键安装（推荐）
 
-1. 下载 `PowerToggle-1.0.zip`
-2. 解压
-3. **右键 `install.ps1`** → **使用 PowerShell 运行**
+1. 下载 [`release/PowerToggle.exe`](release/PowerToggle.exe) 和 [`scripts/install.ps1`](scripts/install.ps1)，放在同一个文件夹里
+2. **右键 `install.ps1`** → **使用 PowerShell 运行**
 
-就这样。托盘图标出现，可以用了。
+脚本会把程序装到 `%LOCALAPPDATA%\PowerToggle\`、建好开机自启，并直接启动它。托盘图标出现就可以用了。
+
+> 克隆了仓库的话不用拷文件：直接在仓库里右键 `scripts/install.ps1` 运行，
+> 脚本会自动去 `release/` 找 exe。
 
 ### 方式二：手动
 
-下载 `PowerToggle.exe`，双击运行。
+下载 [`release/PowerToggle.exe`](release/PowerToggle.exe)，双击运行。单文件、免安装、零依赖。
 
 ---
 
@@ -216,13 +218,17 @@ PowerToggle/
 ├── src/
 │   └── PowerToggle.cs       # 全部源码，单文件
 ├── scripts/
-│   ├── install.ps1          # 一键安装
+│   ├── install.ps1          # 一键安装（发行包 / 仓库内两种形态都能跑）
 │   └── uninstall.ps1        # 一键卸载
 └── release/
-    ├── PowerToggle.exe      # 编译好的，拿来就用
-    ├── install.ps1
-    └── uninstall.ps1
+    └── PowerToggle.exe      # 编译好的，拿来就用
 ```
+
+> **为什么 exe 进仓库**：这个项目的卖点就是「20 KB 单文件、双击即用、零依赖」，
+> 没有运行时就意味着它必须自带一个可执行文件。`.gitignore` 里用 `!release/PowerToggle.exe`
+> 显式给这一个文件留白，是有意的决定，不是漏掉了构建产物。
+> `PowerToggle-1.0.zip` 与 `release/` 下那份重复的 install/uninstall 脚本已删除 ——
+> 同一份内容存两份，改一处忘另一处才是真问题。
 
 ---
 
@@ -260,6 +266,6 @@ PowerToggle/
 
 **觉得好用就给个 ⭐ Star**
 
-[GitHub](https://github.com/RevolutionLA) · [GitCode](https://gitcode.com/LLLAAAAA/PowerToggle) · MIT License
+[GitCode 主页](https://gitcode.com/LLLAAAAA) · [本仓库](https://gitcode.com/LLLAAAAA/PowerToggle) · MIT License
 
 </div>

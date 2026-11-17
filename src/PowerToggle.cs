@@ -1,5 +1,5 @@
 // PowerToggle - 轻量级 Windows 电源模式托盘切换工具
-// https://github.com/RevolutionLA
+// https://gitcode.com/LLLAAAAA
 // MIT License - Copyright (c) 2026
 //
 // 一键在「高性能」和「节能」模式之间切换的系统托盘工具。
@@ -81,6 +81,12 @@ namespace PowerToggle
         static ToolStripMenuItem statusItem;
         static bool isHighPerf = true;
         static System.Windows.Forms.Timer balloonTimer;
+
+        // 图标只有两种，进程生命周期内各建一次即可。
+        // 以前每次 RefreshStatus 都重画并 Icon.FromHandle(bmp.GetHicon())——每刷新一次泄漏一个
+        // 非托管 HICON，且旧的 Icon 对象被直接覆盖、从不 Dispose。
+        static Icon iconHighPerf;
+        static Icon iconPowerSaver;
 
         // ========================================================================
         // 入口
@@ -650,6 +656,15 @@ namespace PowerToggle
 
         static void SetupTray()
         {
+            // 重建托盘前必须释放旧对象：Visible=false 只是隐藏，不回收窗口句柄与图标，
+            // 否则每改一次亮度就在托盘上留一个点不掉的僵尸图标。
+            if (notifyIcon != null)
+            {
+                notifyIcon.Visible = false;
+                notifyIcon.Dispose();
+                notifyIcon = null;
+            }
+
             notifyIcon = new NotifyIcon();
             notifyIcon.Text = "PowerToggle";
             notifyIcon.Visible = true;
@@ -794,7 +809,7 @@ namespace PowerToggle
                 (isLenovo ? "  - 联想 ITS 冲突防护\n" : "") +
                 "  - 系统唤醒后自动切回高性能\n" +
                 "  - 可自定义各模式亮度\n\n" +
-                "https://github.com/RevolutionLA\n" +
+                "https://gitcode.com/LLLAAAAA\n" +
                 "MIT 开源许可证";
             MessageBox.Show(msg, "关于 PowerToggle", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -807,7 +822,11 @@ namespace PowerToggle
                 statusItem.Text = "当前: " + name;
                 notifyIcon.Text = "PowerToggle - " + name;
 
-                notifyIcon.Icon = isHighPerf ? CreateHighPerfIcon() : CreatePowerSaverIcon();
+                if (iconHighPerf == null) iconHighPerf = CreateHighPerfIcon();
+                if (iconPowerSaver == null) iconPowerSaver = CreatePowerSaverIcon();
+
+                Icon want = isHighPerf ? iconHighPerf : iconPowerSaver;
+                if (!ReferenceEquals(notifyIcon.Icon, want)) notifyIcon.Icon = want;
             }
             catch { }
         }
@@ -815,6 +834,28 @@ namespace PowerToggle
         // ========================================================================
         // 图标生成（代码绘制，无需外部文件）
         // ========================================================================
+
+        [DllImport("user32.dll", SetLastError = true)]
+        static extern bool DestroyIcon(IntPtr handle);
+
+        // Bitmap.GetHicon() 返回的 HICON 归调用方所有，必须显式 DestroyIcon。
+        // Icon.FromHandle() 只是包了一层、不接管所有权，直接返回会让句柄永远悬着；
+        // 这里先 Clone 成一份自有数据的 Icon，再把原始句柄销毁。
+        static Icon IconFromBitmap(Bitmap bmp)
+        {
+            IntPtr h = bmp.GetHicon();
+            try
+            {
+                using (Icon borrowed = Icon.FromHandle(h))
+                {
+                    return (Icon)borrowed.Clone();
+                }
+            }
+            finally
+            {
+                DestroyIcon(h);
+            }
+        }
 
         static Icon CreateHighPerfIcon()
         {
@@ -842,7 +883,7 @@ namespace PowerToggle
                 g.FillPolygon(Brushes.White, bolt);
                 g.DrawPolygon(new Pen(Color.FromArgb(80, 50, 0), 0.5f), bolt);
 
-                return Icon.FromHandle(bmp.GetHicon());
+                return IconFromBitmap(bmp);
             }
         }
 
@@ -873,7 +914,7 @@ namespace PowerToggle
                     g.DrawLine(pen, 16, 20, 16, 27);
                 }
 
-                return Icon.FromHandle(bmp.GetHicon());
+                return IconFromBitmap(bmp);
             }
         }
 
@@ -886,6 +927,11 @@ namespace PowerToggle
             if (balloonTimer != null) balloonTimer.Stop();
             notifyIcon.Visible = false;
             notifyIcon.Dispose();
+
+            // 两个缓存图标是本进程自己 Clone 出来的，退出时一并释放
+            if (iconHighPerf != null) { iconHighPerf.Dispose(); iconHighPerf = null; }
+            if (iconPowerSaver != null) { iconPowerSaver.Dispose(); iconPowerSaver = null; }
+
             Application.Exit();
         }
     }
