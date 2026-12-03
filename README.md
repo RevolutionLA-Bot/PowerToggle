@@ -12,6 +12,8 @@
 [![Size](https://img.shields.io/badge/Size-20KB-green.svg)](#)
 [![Dependencies](https://img.shields.io/badge/Dependencies-Zero-success.svg)](#)
 
+<p align="center"><sub>同步维护于 <a href="https://gitcode.com/LLLAAAAA/PowerToggle">GitCode</a> 与 <a href="https://github.com/RevolutionLA-Bot/PowerToggle">GitHub</a>，两边内容保持一致</sub></p>
+
 </div>
 
 ---
