@@ -258,6 +258,14 @@ PowerToggle/
 
 ---
 
+## 找得到我 / Find me
+
+刘昂（RevolutionLA）—— 做本地优先的 AI 工具、开源硬件和昇腾部署。这个项目在 [GitHub](https://github.com/RevolutionLA-Bot/PowerToggle) 与 [GitCode](https://gitcode.com/LLLAAAAA/PowerToggle) 同步维护。
+
+[GitHub 主页](https://github.com/RevolutionLA-Bot) · [GitCode 主页](https://gitcode.com/LLLAAAAA) · [个人站](https://revolutionla-bot.github.io/) · 公众号《理工男的内心骄傲》
+
+有问题请开 Issue；想聊聊合作，欢迎邮件 [liuang0307@foxmail.com](mailto:liuang0307@foxmail.com)。
+
 ## 📄 许可证
 
 [MIT](LICENSE) — 随便用，改了也行，不署名也行。
